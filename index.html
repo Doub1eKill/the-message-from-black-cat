@@ -23,7 +23,7 @@
 <title>The Message From Black Cat</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=IBM+Plex+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=IBM+Plex+Mono:wght@400&family=Noto+Serif+Thai:wght@400&display=swap">
 <style>
 /* One dark stage in the video's own black: a quiet title card with falling glyphs (the film's opening), then the film fills the screen. */
 :root {
@@ -34,6 +34,7 @@
   --petal: #e9b7c5;                   /* cherry-blossom pink, used once */
   --serif: "Cormorant Garamond", "Cormorant", Garamond, "Times New Roman", serif;
   --mono: "IBM Plex Mono", ui-monospace, Consolas, "Courier New", monospace;
+  --thai: "Noto Serif Thai", Tahoma, "Leelawadee UI", sans-serif;   /* = the Thai film's font */
   color-scheme: dark;
 }
 html, body { height: 100%; }
@@ -96,6 +97,29 @@ body {
   color: var(--paper-dim);
 }
 .err { color: var(--petal); max-width: 32ch; }
+/* language choice on the title card: the chosen one is bright and underlined */
+.langs { display: flex; gap: .3rem; margin-top: -.6rem; }
+.langs[hidden] { display: none; }
+.langs button {
+  appearance: none;
+  font: 400 .7rem/1 var(--mono);
+  letter-spacing: .2em;
+  color: var(--paper-dim);
+  background: transparent;
+  border: 0;
+  padding: .75rem .8rem;
+  min-height: 44px;
+  cursor: pointer;
+  transition: color .3s ease;
+}
+.langs button span { padding-bottom: .35rem; border-bottom: 1px solid transparent; transition: border-color .3s ease; }
+.langs button:hover { color: var(--paper); }
+.langs button[aria-pressed="true"] { color: var(--paper); }
+.langs button[aria-pressed="true"] span { border-bottom-color: var(--petal); }
+.langs button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(233, 183, 197, .35); border-radius: 999px; }
+.langs button:lang(th) { font: 400 .82rem/1 var(--thai); letter-spacing: 0; }
+#openLabel:lang(th) { font: 400 .92rem/1 var(--thai); letter-spacing: .02em; }   /* tracking breaks Thai marks */
+.hint:lang(th) { font: 400 .8rem/1.6 var(--thai); letter-spacing: 0; }
 
 /* ---------- film ---------- */
 .stage {
@@ -113,11 +137,19 @@ body {
   pointer-events: none;
 }
 .stage video.on { opacity: 1; }
-.again {
+/* the end: replay in the same language, or start over in the other one */
+.end {
   position: fixed;
   right: calc(18px + env(safe-area-inset-right, 0px));
   bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   z-index: 3;
+  display: flex; gap: .6rem; align-items: center;
+  opacity: 0;
+  transition: opacity .5s ease;
+}
+.end[hidden] { display: none; }
+.end.show, .end:focus-within { opacity: 1; }
+.end button {
   appearance: none;
   font: 400 .7rem/1 var(--mono);
   letter-spacing: .2em;
@@ -126,14 +158,15 @@ body {
   border: 1px solid var(--paper-faint);
   border-radius: 999px;
   padding: .75rem 1.1rem;
+  min-height: 44px;
   cursor: pointer;
-  opacity: 0;
-  transition: opacity .5s ease;
+  transition: border-color .3s ease, color .3s ease;
 }
-.again.show { opacity: 1; }
-.again:focus-visible { opacity: 1; outline: none; box-shadow: 0 0 0 3px rgba(233, 183, 197, .35); }
+.end button:hover { color: var(--paper); border-color: var(--paper-dim); }
+.end button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(233, 183, 197, .35); }
+.end button:lang(th) { font: 400 .82rem/1 var(--thai); letter-spacing: 0; }   /* tracking breaks Thai marks */
 @media (prefers-reduced-motion: reduce) {
-  .intro, .open, .again { transition: none; }
+  .intro, .open, .end, .end button, .langs button, .langs button span { transition: none; }
 }
 </style>
 </head>
@@ -146,12 +179,19 @@ body {
       <span id="openLabel">loading 0%</span>
       <span class="bar" aria-hidden="true"><i id="bar"></i></span>
     </button>
+    <div class="langs" id="langs" role="group" aria-label="Language">
+      <button type="button" data-lang="en" lang="en" aria-pressed="true"><span>english</span></button>
+      <button type="button" data-lang="th" lang="th" aria-pressed="false"><span>ภาษาไทย</span></button>
+    </div>
     <p class="hint" id="hint">sound on</p>
   </div>
 </main>
 
 <div class="stage" id="stage" hidden></div>
-<button class="again" id="again" type="button" hidden>play again</button>
+<div class="end" id="end" hidden>
+  <button id="again" type="button">play again</button>
+  <button id="swap" type="button" lang="th">ภาษาไทย</button>
+</div>
 
 <script>
 (() => {
@@ -160,23 +200,48 @@ body {
   // ---------------- the film ----------------
   // Story time (seconds) is driven by the music clock, so words stay on the beat.
   // Each part ends on a fully black frame, so switching files is invisible.
-  const PARTS = [
-    { src: "part1.mp4", start: 0 / 30, dur: 480 / 30, bytes: 4224387 },
-    { src: "part2.mp4", start: 480 / 30, dur: 390 / 30, bytes: 2855594 },
-    { src: "part3.mp4", start: 870 / 30, dur: 390 / 30, bytes: 2460132 },
-    { src: "part4.mp4", start: 1260 / 30, dur: 420 / 30, bytes: 1705568 },
-    { src: "part5.mp4", start: 1680 / 30, dur: 360 / 30, bytes: 2238717 },
-    { src: "part6.mp4", start: 2040 / 30, dur: 1150 / 30, bytes: 13956109 },
-  ];
-  // One full turn of the bouquet with the last line on screen; repeats forever.
-  const LOOP = { src: "loop.mp4", start: 3190 / 30, dur: 230 / 30, bytes: 6786009, loop: true };
+  const FILMS = {
+    en: {
+      parts: [
+        { src: "part1.mp4", start: 0 / 30, dur: 480 / 30, bytes: 4224387 },
+        { src: "part2.mp4", start: 480 / 30, dur: 390 / 30, bytes: 2855594 },
+        { src: "part3.mp4", start: 870 / 30, dur: 390 / 30, bytes: 2460132 },
+        { src: "part4.mp4", start: 1260 / 30, dur: 420 / 30, bytes: 1705568 },
+        { src: "part5.mp4", start: 1680 / 30, dur: 360 / 30, bytes: 2238717 },
+        { src: "part6.mp4", start: 2040 / 30, dur: 1150 / 30, bytes: 13956109 },
+      ],
+      // One full turn of the bouquet with the last line on screen; repeats forever.
+      loop: { src: "loop.mp4", start: 3190 / 30, dur: 230 / 30, bytes: 6786009, loop: true },
+    },
+    th: {
+      parts: [
+        { src: "part1_th.mp4", start: 0 / 30, dur: 480 / 30, bytes: 4295431 },
+        { src: "part2_th.mp4", start: 480 / 30, dur: 390 / 30, bytes: 2832242 },
+        { src: "part3_th.mp4", start: 870 / 30, dur: 390 / 30, bytes: 2473493 },
+        { src: "part4_th.mp4", start: 1260 / 30, dur: 420 / 30, bytes: 1782860 },
+        { src: "part5_th.mp4", start: 1680 / 30, dur: 360 / 30, bytes: 2267656 },
+        { src: "part6_th.mp4", start: 2040 / 30, dur: 1150 / 30, bytes: 13990461 },
+      ],
+      // One full turn of the bouquet with the last line on screen; repeats forever.
+      loop: { src: "loop_th.mp4", start: 3190 / 30, dur: 230 / 30, bytes: 6788315, loop: true },
+    },
+  };
   // The song runs once, then repeats the bars before its ending (seamless region baked into the file).
   const MUSIC = { src: "music.mp4", bytes: 3262318, loopStart: 116.0770, loopEnd: 146.5530 };
-  const ALL = [...PARTS, LOOP];
+  // The viewer picks English or Thai on the title card; at the end a button starts it over in the other one.
+  const LABELS = {
+    en: { again: "play again", swap: "ภาษาไทย", swapLang: "th", open: "tap to open",
+          hint: "sound on", hintTurn: "sound on · turn your phone sideways" },
+    th: { again: "เล่นอีกครั้ง", swap: "english", swapLang: "en", open: "แตะเพื่อเปิด",
+          hint: "เปิดเสียงด้วยนะ", hintTurn: "เปิดเสียง · หมุนโทรศัพท์เป็นแนวนอน" },
+  };
+  let lang, PARTS, LOOP, ALL;
+  function useFilm(l) { lang = l; PARTS = FILMS[l].parts; LOOP = FILMS[l].loop; ALL = [...PARTS, LOOP]; }
+  useFilm(new URLSearchParams(location.search).get("lang") === "th" && FILMS.th ? "th" : "en");
 
   const $ = (id) => document.getElementById(id);
   const intro = $("intro"), stage = $("stage"), openBtn = $("open"), openLabel = $("openLabel"),
-        bar = $("bar"), hint = $("hint"), again = $("again");
+        bar = $("bar"), hint = $("hint"), end = $("end"), again = $("again"), swap = $("swap");
 
   // ---------------- loading ----------------
   async function fetchBlob(item, onBytes) {
@@ -210,7 +275,7 @@ body {
       ctx = new AC();
       const [musicBlob] = await Promise.all([
         fetchBlob(MUSIC, progress),
-        fetchBlob(PARTS[0], progress).then((b) => { PARTS[0].url = URL.createObjectURL(b); }),
+        ((first) => fetchBlob(first, progress).then((b) => { first.url = URL.createObjectURL(b); }))(PARTS[0]),
       ]);
       const data = await musicBlob.arrayBuffer();
       buffer = await new Promise((ok, bad) => {
@@ -219,18 +284,32 @@ body {
       });
       ready = true;
       openBtn.disabled = false;
-      openLabel.textContent = "tap to open";
+      openLabel.textContent = LABELS[lang].open; openLabel.lang = lang;
       bar.style.width = "100%";
       // the rest arrive in the background, in story order
-      for (const item of ALL.slice(1)) {
-        try { item.url = URL.createObjectURL(await fetchBlob(item, () => {})); }
-        catch (e) { /* falls back to streaming the file directly */ }
-      }
+      bgLoad();
     } catch (e) {
       openLabel.textContent = "could not load";
       hint.textContent = "Check the connection, then reload this page.";
       hint.classList.add("err");
     }
+  }
+
+  // one file at a time, in story order, always for the language chosen right now;
+  // the other language joins only once the film nears its end (for the button there)
+  let bgBusy = false, wantOther = false;
+  async function bgLoad() {
+    if (bgBusy) return;
+    bgBusy = true;
+    for (;;) {
+      const o = wantOther && other();
+      const queue = o ? [...ALL, ...FILMS[o].parts, FILMS[o].loop] : ALL;
+      const item = queue.find((i) => !i.url && !i.failed);
+      if (!item) break;
+      try { item.url = URL.createObjectURL(await fetchBlob(item, () => {})); }
+      catch (e) { item.failed = true; /* falls back to streaming the file directly */ }
+    }
+    bgBusy = false;
   }
 
   // ---------------- falling glyphs on the title card ----------------
@@ -273,7 +352,6 @@ body {
   requestAnimationFrame(drawRain);
 
   const touch = matchMedia("(pointer: coarse)").matches;
-  if (touch && innerHeight > innerWidth) hint.textContent = "sound on · turn your phone sideways";
 
   // ---------------- playback ----------------
   let src = null, t0 = 0, started = false, waitingOn = false, starvedSince = 0;
@@ -352,9 +430,10 @@ body {
     if (ctx.state === "suspended" && !document.hidden) ctx.resume();
     if (t < 0) return;
     if (v.paused) v.play().catch(() => {});
+    if (!wantOther && other() && t >= PARTS[PARTS.length - 1].start) { wantOther = true; bgLoad(); }   // ready for the end button
     if (item.loop) {                                 // the last turn just spins; nothing in it is tied to the beat
       if (v.playbackRate !== 1) v.playbackRate = 1;
-      if (again.hidden) again.hidden = false;
+      if (end.hidden) { end.hidden = false; nudge(); }
       return;
     }
     const d = v.currentTime - localTime(item, t);
@@ -393,12 +472,47 @@ body {
     requestAnimationFrame(tick);
   }
 
-  function restart() {
+  const other = () => FILMS[LABELS[lang].swapLang] ? LABELS[lang].swapLang : null;
+  function labelEnd() {
+    const L = LABELS[lang];
+    again.textContent = L.again; again.lang = lang;
+    swap.hidden = !other();
+    swap.textContent = L.swap; swap.lang = L.swapLang;
+    document.documentElement.lang = lang;
+  }
+  labelEnd();
+
+  // the title card speaks the chosen language too
+  const langs = $("langs");
+  function labelCard() {
+    const L = LABELS[lang];
+    for (const b of langs.querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.lang === lang);
+    if (ready) { openLabel.textContent = L.open; openLabel.lang = lang; }
+    if (!hint.classList.contains("err")) {
+      hint.textContent = touch && innerHeight > innerWidth ? L.hintTurn : L.hint; hint.lang = lang;
+    }
+  }
+  langs.hidden = !FILMS.th;
+  labelCard();
+  function pickLang(l) {
+    if (started || l === lang || !FILMS[l]) return;
+    useFilm(l); labelEnd(); labelCard();
+    if (ready) bgLoad();                           // before that, loadAll() starts it for whichever film is chosen
+  }
+  langs.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) pickLang(b.dataset.lang); });
+
+  function restart(newLang) {
     if (!started) return;
     try { src.stop(); } catch (e) {}
     for (const v of videos.values()) { v.pause(); v.classList.remove("on"); v.playbackRate = 1; }
+    if (newLang && newLang !== lang) {               // drop this film's players (their blobs stay for a later switch)
+      for (const v of videos.values()) { v.removeAttribute("src"); v.load(); v.remove(); }
+      videos.clear();
+      useFilm(newLang); labelEnd();
+    }
     active = null; waitingOn = false; starvedSince = 0;
-    again.hidden = true; again.classList.remove("show");
+    if (end.contains(document.activeElement)) document.activeElement.blur();
+    end.hidden = true; end.classList.remove("show");
     if (ctx.state !== "running") ctx.resume();
     show(PARTS[0], 0); videos.get(PARTS[0]).pause();
     startMusic();
@@ -417,19 +531,21 @@ body {
 
   let hideTimer = 0;
   function nudge() {
-    if (again.hidden) return;
-    again.classList.add("show"); stage.style.cursor = "default";
+    if (end.hidden) return;
+    end.classList.add("show"); stage.style.cursor = "default";
     clearTimeout(hideTimer);
-    hideTimer = setTimeout(() => { again.classList.remove("show"); stage.style.cursor = "none"; }, 2800);
+    hideTimer = setTimeout(() => { end.classList.remove("show"); stage.style.cursor = "none"; }, 2800);
   }
   stage.addEventListener("pointermove", nudge);
   stage.addEventListener("pointerdown", nudge);
-  again.addEventListener("click", restart);
+  again.addEventListener("click", () => restart());
+  swap.addEventListener("click", () => restart(other()));
   openBtn.addEventListener("click", open);
 
   // testing aid, only with #debug in the address: read the clock, jump to a story time
   if (location.hash === "#debug") window.giftDebug = {
-    state: () => ({ t: started ? +storyTime().toFixed(3) : null, part: active && active.src,
+    restart,
+    state: () => ({ t: started ? +storyTime().toFixed(3) : null, lang, part: active && active.src,
       video: active && +videos.get(active).currentTime.toFixed(3), rate: active && videos.get(active).playbackRate,
       ctx: ctx && ctx.state, loaded: ALL.map((p) => !!p.url) }),
     jump(t) {
