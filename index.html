@@ -314,17 +314,22 @@ body {
   function show(item, t) {
     const v = videoFor(item);
     v.currentTime = localTime(item, t);
-    const reveal = () => {
-      v.classList.add("on");
-      for (const [it, other] of videos) if (it !== item && other.classList.contains("on")) {
-        other.classList.remove("on"); other.pause();
-      }
-    };
     v.play().catch(() => {});
-    if (v.readyState >= 2) reveal(); else v.addEventListener("loadeddata", reveal, { once: true });
     active = item;
+    reveal(item);
     const next = ALL[ALL.indexOf(item) + 1];
     if (next) videoFor(next).load();
+  }
+
+  // show the part that should be on screen as soon as it has a frame; hide the rest.
+  // Checked every frame, so a part that was still seeking at the switch still appears.
+  function reveal(item) {
+    const v = videos.get(item);
+    if (!v || v.classList.contains("on") || v.readyState < 2) return;
+    v.classList.add("on");
+    for (const [it, other] of videos) if (it !== item && other.classList.contains("on")) {
+      other.classList.remove("on"); other.pause();
+    }
   }
 
   function tick() {
@@ -333,6 +338,7 @@ body {
     const t = storyTime();
     const item = t < 0 ? PARTS[0] : itemAt(t);
     if (item !== active) show(item, t);
+    reveal(item);
     const v = videos.get(item);
     // if the film has to buffer, hold the music too, then carry on together
     const starved = !v || v.readyState < 3;
