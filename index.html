@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09090c">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Message From Black Cat">
+<meta property="og:description" content="tap to open">
+<meta property="og:url" content="https://doub1ekill.github.io/the-message-from-black-cat/">
+<meta property="og:image" content="https://doub1ekill.github.io/the-message-from-black-cat/thumb.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://doub1ekill.github.io/the-message-from-black-cat/thumb.jpg">
+<style>
+  /* สิ่งที่ Claude Artifact ใส่ให้เองแต่ที่นี่ต้องใส่เอง */
+  :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  body { margin: 0; font: 14px system-ui, -apple-system, "Segoe UI", sans-serif; }
+  [hidden] { display: none !important; }
+</style>
+<title>The Message From Black Cat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+/* One dark stage in the video's own black: a quiet title card with falling glyphs (the film's opening), then the film fills the screen. */
+:root {
+  --ink: #09090c;                     /* = ASCII background in the film (9, 9, 12) */
+  --paper: #fff6ea;                   /* = text colour in the film */
+  --paper-dim: rgba(255, 246, 234, .5);
+  --paper-faint: rgba(255, 246, 234, .14);
+  --petal: #e9b7c5;                   /* cherry-blossom pink, used once */
+  --serif: "Cormorant Garamond", "Cormorant", Garamond, "Times New Roman", serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, "Courier New", monospace;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  background: var(--ink);
+  color: var(--paper);
+  overflow: hidden;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- title card ---------- */
+.intro {
+  position: fixed; inset: 0;
+  display: grid; place-items: center;
+  background: var(--ink);
+  transition: opacity .9s ease;
+  z-index: 2;
+}
+.intro.leaving { opacity: 0; pointer-events: none; }
+#rain { position: absolute; inset: 0; width: 100%; height: 100%; }
+.card {
+  position: relative;
+  display: grid; justify-items: center; gap: 1.6rem;
+  padding: 2rem max(16px, env(safe-area-inset-right, 0px)) 2rem max(16px, env(safe-area-inset-left, 0px));
+  text-align: center;
+}
+.card h1 {
+  margin: 0;
+  font: italic 400 clamp(2.1rem, 6.5vw, 3.6rem)/1.05 var(--serif);
+  letter-spacing: .01em;
+  text-wrap: balance;
+  text-shadow: 0 0 18px rgba(255, 246, 234, .18);
+}
+.card h1 .flower { color: var(--petal); }
+.open {
+  appearance: none;
+  font: 400 .78rem/1 var(--mono);
+  letter-spacing: .22em;
+  text-transform: lowercase;
+  color: var(--paper);
+  background: transparent;
+  border: 1px solid var(--paper-faint);
+  border-radius: 999px;
+  padding: .95rem 1.6rem;
+  min-width: 12.5rem;
+  cursor: pointer;
+  transition: border-color .3s ease, background-color .3s ease, color .3s ease;
+}
+.open:hover:not(:disabled), .open:focus-visible { border-color: var(--paper-dim); background: rgba(255, 246, 234, .05); outline: none; }
+.open:focus-visible { box-shadow: 0 0 0 3px rgba(233, 183, 197, .35); }
+.open:disabled { color: var(--paper-dim); cursor: progress; }
+.open .bar { display: block; height: 1px; margin-top: .7rem; background: var(--paper-faint); overflow: hidden; }
+.open .bar i { display: block; height: 100%; width: 0; background: var(--paper-dim); transition: width .25s linear; }
+.hint {
+  margin: 0;
+  font: 400 .68rem/1.6 var(--mono);
+  letter-spacing: .14em;
+  color: var(--paper-dim);
+}
+.err { color: var(--petal); max-width: 32ch; }
+
+/* ---------- film ---------- */
+.stage {
+  position: fixed; inset: 0;
+  background: var(--ink);
+  cursor: none;
+  z-index: 1;
+}
+.stage video {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: contain;
+  background: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+}
+.stage video.on { opacity: 1; }
+.again {
+  position: fixed;
+  right: calc(18px + env(safe-area-inset-right, 0px));
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index: 3;
+  appearance: none;
+  font: 400 .7rem/1 var(--mono);
+  letter-spacing: .2em;
+  color: var(--paper-dim);
+  background: rgba(9, 9, 12, .6);
+  border: 1px solid var(--paper-faint);
+  border-radius: 999px;
+  padding: .75rem 1.1rem;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity .5s ease;
+}
+.again.show { opacity: 1; }
+.again:focus-visible { opacity: 1; outline: none; box-shadow: 0 0 0 3px rgba(233, 183, 197, .35); }
+@media (prefers-reduced-motion: reduce) {
+  .intro, .open, .again { transition: none; }
+}
+</style>
+</head>
+<body>
+<main class="intro" id="intro">
+  <canvas id="rain" aria-hidden="true"></canvas>
+  <div class="card">
+    <h1>The Message From <span class="flower">Black Cat</span></h1>
+    <button class="open" id="open" type="button" disabled>
+      <span id="openLabel">loading 0%</span>
+      <span class="bar" aria-hidden="true"><i id="bar"></i></span>
+    </button>
+    <p class="hint" id="hint">sound on</p>
+  </div>
+</main>
+
+<div class="stage" id="stage" hidden></div>
+<button class="again" id="again" type="button" hidden>play again</button>
+
+<script>
+(() => {
+  "use strict";
+
+  // ---------------- the film ----------------
+  // Story time (seconds) is driven by the music clock, so words stay on the beat.
+  // Each part ends on a fully black frame, so switching files is invisible.
+  const PARTS = [
+    { src: "part1.mp4", start: 0 / 30, dur: 480 / 30, bytes: 4269598 },
+    { src: "part2.mp4", start: 480 / 30, dur: 420 / 30, bytes: 2827717 },
+    { src: "part3.mp4", start: 900 / 30, dur: 360 / 30, bytes: 2447507 },
+    { src: "part4.mp4", start: 1260 / 30, dur: 360 / 30, bytes: 1621580 },
+    { src: "part5.mp4", start: 1620 / 30, dur: 420 / 30, bytes: 2319737 },
+    { src: "part6.mp4", start: 2040 / 30, dur: 1150 / 30, bytes: 13889360 },
+  ];
+  // One full turn of the bouquet with the last line on screen; repeats forever.
+  const LOOP = { src: "loop.mp4", start: 3190 / 30, dur: 230 / 30, bytes: 6786009, loop: true };
+  // The song runs once, then repeats the bars before its ending (seamless region baked into the file).
+  const MUSIC = { src: "music.mp4", bytes: 3262318, loopStart: 116.0770, loopEnd: 146.5530 };
+  const ALL = [...PARTS, LOOP];
+
+  const $ = (id) => document.getElementById(id);
+  const intro = $("intro"), stage = $("stage"), openBtn = $("open"), openLabel = $("openLabel"),
+        bar = $("bar"), hint = $("hint"), again = $("again");
+
+  // ---------------- loading ----------------
+  async function fetchBlob(item, onBytes) {
+    const res = await fetch(item.src);
+    if (!res.ok) throw new Error(item.src + " " + res.status);
+    if (!res.body || !res.body.getReader) {
+      const b = await res.blob(); onBytes(b.size); return b;
+    }
+    const reader = res.body.getReader(), chunks = [];
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      chunks.push(value); onBytes(value.length);
+    }
+    return new Blob(chunks, { type: item === MUSIC ? "audio/mp4" : "video/mp4" });
+  }
+
+  let ctx = null, buffer = null, ready = false;
+  const firstNeed = MUSIC.bytes + PARTS[0].bytes;
+  let firstGot = 0;
+
+  function progress(n) {
+    firstGot += n;
+    const p = Math.min(99, Math.floor(firstGot / firstNeed * 100));
+    if (!ready) { openLabel.textContent = "loading " + p + "%"; bar.style.width = p + "%"; }
+  }
+
+  async function loadAll() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      ctx = new AC();
+      const [musicBlob] = await Promise.all([
+        fetchBlob(MUSIC, progress),
+        fetchBlob(PARTS[0], progress).then((b) => { PARTS[0].url = URL.createObjectURL(b); }),
+      ]);
+      const data = await musicBlob.arrayBuffer();
+      buffer = await new Promise((ok, bad) => {
+        const p = ctx.decodeAudioData(data, ok, bad);
+        if (p && p.then) p.then(ok, bad);
+      });
+      ready = true;
+      openBtn.disabled = false;
+      openLabel.textContent = "tap to open";
+      bar.style.width = "100%";
+      // the rest arrive in the background, in story order
+      for (const item of ALL.slice(1)) {
+        try { item.url = URL.createObjectURL(await fetchBlob(item, () => {})); }
+        catch (e) { /* falls back to streaming the file directly */ }
+      }
+    } catch (e) {
+      openLabel.textContent = "could not load";
+      hint.textContent = "Check the connection, then reload this page.";
+      hint.classList.add("err");
+    }
+  }
+
+  // ---------------- falling glyphs on the title card ----------------
+  const rain = $("rain"), rc = rain.getContext("2d");
+  const GLYPHS = " .:-=+*%#@";
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let cols = [], cell = 14, rainOn = true;
+  function sizeRain() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    rain.width = innerWidth * dpr; rain.height = innerHeight * dpr;
+    rc.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cell = innerWidth < 600 ? 12 : 14;
+    const n = Math.ceil(innerWidth / cell);
+    cols = Array.from({ length: n }, () => ({
+      y: Math.random() * innerHeight * 1.5 - innerHeight,
+      v: 18 + Math.random() * 46,
+      a: Math.random() < .14 ? .5 : .12 + Math.random() * .14,
+    }));
+  }
+  let lastT = performance.now();
+  function drawRain(now) {
+    if (!rainOn) return;
+    const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
+    rc.clearRect(0, 0, innerWidth, innerHeight);
+    rc.font = `${cell - 2}px ${getComputedStyle(document.documentElement).getPropertyValue("--mono")}`;
+    cols.forEach((c, i) => {
+      if (!calm) c.y += c.v * dt;
+      if (c.y > innerHeight + 140) { c.y = -Math.random() * 300; c.v = 18 + Math.random() * 46; }
+      for (let k = 0; k < 9; k++) {
+        const y = c.y - k * cell;
+        if (y < -cell || y > innerHeight) continue;
+        const g = GLYPHS[(i * 7 + k * 3 + Math.floor(c.y / cell)) % GLYPHS.length];
+        rc.fillStyle = `rgba(255,246,234,${(c.a * (1 - k / 9)).toFixed(3)})`;
+        rc.fillText(g, i * cell, y);
+      }
+    });
+    requestAnimationFrame(drawRain);
+  }
+  sizeRain(); addEventListener("resize", sizeRain);
+  requestAnimationFrame(drawRain);
+
+  const touch = matchMedia("(pointer: coarse)").matches;
+  if (touch && innerHeight > innerWidth) hint.textContent = "sound on · turn your phone sideways";
+
+  // ---------------- playback ----------------
+  let src = null, t0 = 0, started = false, waitingOn = false, starvedSince = 0;
+  const videos = new Map();
+
+  function videoFor(item) {
+    let v = videos.get(item);
+    if (!v) {
+      v = document.createElement("video");
+      v.muted = true; v.playsInline = true; v.preload = "auto";
+      v.setAttribute("playsinline", ""); v.setAttribute("muted", "");
+      v.disablePictureInPicture = true;
+      v.loop = !!item.loop;
+      v.src = item.url || item.src;
+      v.addEventListener("error", () => {        // a blob the browser refuses → stream the file instead
+        if (v.src.startsWith("blob:")) { v.src = item.src; v.load(); }
+      });
+      stage.appendChild(v);
+      videos.set(item, v);
+    } else if (item.url && !v.src.startsWith("blob:") && v.paused && !v.classList.contains("on")) {
+      v.src = item.url;                           // the blob arrived after we created the element
+    }
+    return v;
+  }
+
+  const latency = () => (ctx && (ctx.outputLatency || ctx.baseLatency)) || 0;
+  const storyTime = () => ctx.currentTime - t0 - latency();
+  const itemAt = (t) => {
+    if (t >= LOOP.start) return LOOP;
+    let hit = PARTS[0];
+    for (const p of PARTS) if (t >= p.start) hit = p;
+    return hit;
+  };
+  const localTime = (item, t) => item.loop ? (t - item.start) % item.dur
+                                           : Math.min(Math.max(0, t - item.start), item.dur - 0.02);
+
+  let active = null;
+  function show(item, t) {
+    const v = videoFor(item);
+    v.currentTime = localTime(item, t);
+    const reveal = () => {
+      v.classList.add("on");
+      for (const [it, other] of videos) if (it !== item && other.classList.contains("on")) {
+        other.classList.remove("on"); other.pause();
+      }
+    };
+    v.play().catch(() => {});
+    if (v.readyState >= 2) reveal(); else v.addEventListener("loadeddata", reveal, { once: true });
+    active = item;
+    const next = ALL[ALL.indexOf(item) + 1];
+    if (next) videoFor(next).load();
+  }
+
+  function tick() {
+    if (!started) return;
+    requestAnimationFrame(tick);
+    const t = storyTime();
+    const item = t < 0 ? PARTS[0] : itemAt(t);
+    if (item !== active) show(item, t);
+    const v = videos.get(item);
+    // if the film has to buffer, hold the music too, then carry on together
+    const starved = !v || v.readyState < 3;
+    if (starved && t >= 0) {
+      starvedSince = starvedSince || performance.now();       // a short seek at a part switch is fine
+      if (!waitingOn && performance.now() - starvedSince > 300) { waitingOn = true; ctx.suspend(); }
+      return;
+    }
+    starvedSince = 0;
+    if (waitingOn) waitingOn = false;
+    if (ctx.state === "suspended" && !document.hidden) ctx.resume();
+    if (t < 0) return;
+    if (v.paused) v.play().catch(() => {});
+    if (item.loop) {                                 // the last turn just spins; nothing in it is tied to the beat
+      if (v.playbackRate !== 1) v.playbackRate = 1;
+      if (again.hidden) again.hidden = false;
+      return;
+    }
+    const d = v.currentTime - localTime(item, t);
+    if (Math.abs(d) > 0.3) { v.currentTime = localTime(item, t); v.playbackRate = 1; }
+    else if (Math.abs(d) > 0.035) v.playbackRate = d > 0 ? 0.97 : 1.03;
+    else if (v.playbackRate !== 1) v.playbackRate = 1;
+  }
+
+  function startMusic() {
+    src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true; src.loopStart = MUSIC.loopStart; src.loopEnd = MUSIC.loopEnd;
+    src.connect(ctx.destination);
+    t0 = ctx.currentTime + 0.25;
+    src.start(t0);
+  }
+
+  async function open() {
+    if (!ready || started) return;
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+    await ctx.resume().catch(() => {});
+    const el = document.documentElement;
+    if (el.requestFullscreen && !touch) el.requestFullscreen().catch(() => {});
+    else if (el.requestFullscreen && touch) {
+      el.requestFullscreen().then(() => screen.orientation && screen.orientation.lock &&
+        screen.orientation.lock("landscape").catch(() => {})).catch(() => {});
+    }
+    wake();
+    stage.hidden = false;
+    show(PARTS[0], 0);
+    videos.get(PARTS[0]).pause();
+    intro.classList.add("leaving");
+    setTimeout(() => { intro.hidden = true; rainOn = false; }, 950);
+    startMusic();
+    started = true;
+    requestAnimationFrame(tick);
+  }
+
+  function restart() {
+    if (!started) return;
+    try { src.stop(); } catch (e) {}
+    for (const v of videos.values()) { v.pause(); v.classList.remove("on"); v.playbackRate = 1; }
+    active = null; waitingOn = false; starvedSince = 0;
+    again.hidden = true; again.classList.remove("show");
+    if (ctx.state !== "running") ctx.resume();
+    show(PARTS[0], 0); videos.get(PARTS[0]).pause();
+    startMusic();
+  }
+
+  // ---------------- small comforts ----------------
+  let lock = null;
+  async function wake() {
+    try { if ("wakeLock" in navigator) lock = await navigator.wakeLock.request("screen"); } catch (e) {}
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (!started) return;
+    if (document.hidden) { ctx.suspend(); for (const v of videos.values()) v.pause(); }
+    else wake();                                   // tick() resumes the music and the film together
+  });
+
+  let hideTimer = 0;
+  function nudge() {
+    if (again.hidden) return;
+    again.classList.add("show"); stage.style.cursor = "default";
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => { again.classList.remove("show"); stage.style.cursor = "none"; }, 2800);
+  }
+  stage.addEventListener("pointermove", nudge);
+  stage.addEventListener("pointerdown", nudge);
+  again.addEventListener("click", restart);
+  openBtn.addEventListener("click", open);
+
+  // testing aid, only with #debug in the address: read the clock, jump to a story time
+  if (location.hash === "#debug") window.giftDebug = {
+    state: () => ({ t: started ? +storyTime().toFixed(3) : null, part: active && active.src,
+      video: active && +videos.get(active).currentTime.toFixed(3), rate: active && videos.get(active).playbackRate,
+      ctx: ctx && ctx.state, loaded: ALL.map((p) => !!p.url) }),
+    jump(t) {
+      try { src.stop(); } catch (e) {}
+      src = ctx.createBufferSource(); src.buffer = buffer;
+      src.loop = true; src.loopStart = MUSIC.loopStart; src.loopEnd = MUSIC.loopEnd;
+      src.connect(ctx.destination);
+      const at = ctx.currentTime + 0.05; src.start(at, t); t0 = at - t; active = null;
+    },
+  };
+
+  loadAll();
+})();
+</script>
+</body>
+</html>
