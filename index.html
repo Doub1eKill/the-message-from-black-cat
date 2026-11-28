@@ -23,7 +23,7 @@
 <title>The Message From Black Cat</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=IBM+Plex+Mono:wght@400&family=Noto+Serif+Thai:wght@400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=IBM+Plex+Mono:wght@400&family=Taviraj:ital,wght@1,400&display=swap">
 <style>
 /* One dark stage in the video's own black: a quiet title card with falling glyphs (the film's opening), then the film fills the screen. */
 :root {
@@ -34,7 +34,7 @@
   --petal: #e9b7c5;                   /* cherry-blossom pink, used once */
   --serif: "Cormorant Garamond", "Cormorant", Garamond, "Times New Roman", serif;
   --mono: "IBM Plex Mono", ui-monospace, Consolas, "Courier New", monospace;
-  --thai: "Noto Serif Thai", Tahoma, "Leelawadee UI", sans-serif;   /* = the Thai film's font */
+  --thai: "Taviraj", "Noto Serif Thai", Tahoma, "Leelawadee UI", serif;   /* = the Thai film's font (italic) */
   color-scheme: dark;
 }
 html, body { height: 100%; }
@@ -117,9 +117,9 @@ body {
 .langs button[aria-pressed="true"] { color: var(--paper); }
 .langs button[aria-pressed="true"] span { border-bottom-color: var(--petal); }
 .langs button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(233, 183, 197, .35); border-radius: 999px; }
-.langs button:lang(th) { font: 400 .82rem/1 var(--thai); letter-spacing: 0; }
-#openLabel:lang(th) { font: 400 .92rem/1 var(--thai); letter-spacing: .02em; }   /* tracking breaks Thai marks */
-.hint:lang(th) { font: 400 .8rem/1.6 var(--thai); letter-spacing: 0; }
+.langs button:lang(th) { font: italic 400 .86rem/1 var(--thai); letter-spacing: 0; }
+#openLabel:lang(th) { font: italic 400 .98rem/1 var(--thai); letter-spacing: .02em; }   /* tracking breaks Thai marks */
+.hint:lang(th) { font: italic 400 .86rem/1.6 var(--thai); letter-spacing: 0; }
 
 /* ---------- film ---------- */
 .stage {
@@ -164,7 +164,7 @@ body {
 }
 .end button:hover { color: var(--paper); border-color: var(--paper-dim); }
 .end button:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(233, 183, 197, .35); }
-.end button:lang(th) { font: 400 .82rem/1 var(--thai); letter-spacing: 0; }   /* tracking breaks Thai marks */
+.end button:lang(th) { font: italic 400 .86rem/1 var(--thai); letter-spacing: 0; }   /* tracking breaks Thai marks */
 @media (prefers-reduced-motion: reduce) {
   .intro, .open, .end, .end button, .langs button, .langs button span { transition: none; }
 }
@@ -215,15 +215,15 @@ body {
     },
     th: {
       parts: [
-        { src: "part1_th.mp4", start: 0 / 30, dur: 480 / 30, bytes: 4295431 },
-        { src: "part2_th.mp4", start: 480 / 30, dur: 390 / 30, bytes: 2832242 },
-        { src: "part3_th.mp4", start: 870 / 30, dur: 390 / 30, bytes: 2473493 },
-        { src: "part4_th.mp4", start: 1260 / 30, dur: 420 / 30, bytes: 1782860 },
-        { src: "part5_th.mp4", start: 1680 / 30, dur: 360 / 30, bytes: 2267656 },
-        { src: "part6_th.mp4", start: 2040 / 30, dur: 1150 / 30, bytes: 13990461 },
+        { src: "part1_th.mp4", start: 0 / 30, dur: 480 / 30, bytes: 4331658 },
+        { src: "part2_th.mp4", start: 480 / 30, dur: 390 / 30, bytes: 2891256 },
+        { src: "part3_th.mp4", start: 870 / 30, dur: 390 / 30, bytes: 2490776 },
+        { src: "part4_th.mp4", start: 1260 / 30, dur: 420 / 30, bytes: 1820064 },
+        { src: "part5_th.mp4", start: 1680 / 30, dur: 360 / 30, bytes: 2281350 },
+        { src: "part6_th.mp4", start: 2040 / 30, dur: 1150 / 30, bytes: 13948309 },
       ],
       // One full turn of the bouquet with the last line on screen; repeats forever.
-      loop: { src: "loop_th.mp4", start: 3190 / 30, dur: 230 / 30, bytes: 6788315, loop: true },
+      loop: { src: "loop_th.mp4", start: 3190 / 30, dur: 230 / 30, bytes: 6786630, loop: true },
     },
   };
   // The song runs once, then repeats the bars before its ending (seamless region baked into the file).
